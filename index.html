@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="ALEXANDER OWUSU-ACHEAMPONG'S PERSONAL WEBSITE">
+<title>Alexander Owusu-Acheampong</title>
+<meta name="claude:search" content="A personal portfolio website in a minimal monospace style, laid out as five full-screen sections: name, experience, projects, skills and contact. Visitors move between sections with arrow keys, side dots or chevrons, and press space to switch between a light off-white and a black theme. Bordered cards slide up as each section appears, like a terminal-styled resume.">
+<style>
+/* VOICE: terse, technical, resume-as-terminal (matching the reference site)
+   IDEA: a paged printout — one full screen per section, numbered like a spec sheet
+   PICTURE: the giant monospace name; bordered cards elsewhere
+   COLOUR and TYPE: #f5f5f0 paper + black ink, inverted at night; ui-monospace stack
+   LAYOUT: fixed header, right dot rail, bottom chevrons, 100vh snapping sections */
+:root{--paper:#f5f5f0;--ink:#000}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Courier New",monospace;font-size:16px;line-height:1.5;background:var(--paper)}
+main{--bg:var(--paper);--fg:var(--ink);min-height:100vh;height:100vh;overflow:hidden;background:var(--bg);color:var(--fg);outline:none;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  transition:background-color .3s,color .3s;text-transform:uppercase}
+main.dark{--bg:#000;--fg:var(--paper)}
+button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.bd{border:1px solid var(--fg);transition:border-color .3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" tabindex="0">
+
+<style>
+header{position:fixed;top:0;left:0;right:0;z-index:10;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.hd-l{display:flex;align-items:center}
+.num{width:40px;height:40px;margin-right:16px;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:28px;font-weight:700}
+header h1{font-size:24px;line-height:32px;font-weight:700;letter-spacing:.05em}
+.tgl{padding:8px;display:flex;align-items:center;justify-content:center}
+.tgl svg{width:20px;height:20px}
+</style>
+<header>
+  <div class="hd-l"><div class="num bd" id="num">01</div><h1 id="ttl">RESUME</h1></div>
+  <button class="tgl" id="tgl" aria-label="Toggle theme"></button>
+</header>
+
+<style>
+.dots{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:10;display:none;flex-direction:column;gap:8px}
+@media(min-width:768px){.dots{display:flex}}
+.dots button{width:24px;height:24px;position:relative;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:16px;font-weight:700;transition:all .3s}
+.dots button.on::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid var(--fg)}
+.nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center}
+.nav button{padding:8px;transition:opacity .15s;display:flex}
+.nav button.off{opacity:0;pointer-events:none}
+.nav svg{width:24px;height:24px}
+.nav span{font-size:14px;line-height:20px;margin:8px 0}
+.hint{position:fixed;bottom:24px;right:24px;font-size:12px;line-height:16px;opacity:.5;z-index:10}
+</style>
+<div class="dots" id="dots"></div>
+<div class="nav">
+  <button id="prev" class="off" aria-label="Previous section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button>
+  <span>USE ARROW KEYS TO NAVIGATE</span>
+  <button id="next" aria-label="Next section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+</div>
+
+<style>
+#deck{height:100vh;overflow:hidden}
+section{height:100vh;padding:88px 0 132px;display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s}
+section.on{opacity:1;pointer-events:auto}
+#hero{align-items:center;padding:0}
+#hero h2{width:100%;text-align:center;font-size:48px;line-height:1;font-weight:700;margin-bottom:48px;padding:0 16px;text-wrap:balance}
+@media(min-width:768px){#hero h2{font-size:clamp(40px,calc((100vw - 170px)/15.5),72px);padding:0 72px}}
+.wrap{width:100%;margin:0 auto;padding:0 16px;max-height:100%;overflow-y:auto}
+@media(min-width:640px){.wrap{max-width:640px}}
+@media(min-width:768px){.wrap{max-width:768px;padding:0 48px}}
+@media(min-width:1024px){.wrap{max-width:1024px}}
+@media(min-width:1280px){.wrap{max-width:1280px}}
+@media(min-width:1536px){.wrap{max-width:1536px}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:768px){.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{padding:24px;opacity:0;transform:translateY(50px)}
+.card.in{opacity:1;transform:translateY(0);transition:opacity .5s ease-out,transform .5s ease-out,border-color .3s}
+.card.hov.in:hover{transform:translateY(-4px);transition:transform .15s,border-color .3s}
+.ch{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:4px 12px;margin-bottom:16px}
+.card h3{font-size:20px;line-height:28px;font-weight:700}
+.ch span{font-size:14px;line-height:20px;padding-top:4px}
+.card h4{font-size:18px;line-height:28px;font-weight:400;margin-bottom:16px}
+.card p{font-size:14px;line-height:20px}
+.card p.mb{margin-bottom:16px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{font-size:12px;line-height:16px;padding:4px 8px}
+.sk h3{margin-bottom:16px}
+.pills{display:flex;flex-wrap:wrap;gap:12px}
+.pills span{font-size:14px;line-height:20px;padding:8px 12px}
+.links{display:flex;flex-direction:column;gap:16px}
+@media(min-width:768px){.links{flex-direction:row;gap:32px}}
+.links a{padding:16px}
+.links a:hover{text-decoration:underline}
+.foot{margin-top:32px;text-align:center;font-size:14px;line-height:20px}
+.foot p+p{margin-top:4px;text-transform:none}
+</style>
+<div id="deck">
+  <section id="hero" class="on"><h2>ALEXANDER OWUSU-ACHEAMPONG</h2></section>
+  <section id="experience"><div class="wrap"><div class="grid g2" id="exp"></div></div></section>
+  <section id="projects"><div class="wrap"><div class="grid g3" id="proj"></div></div></section>
+  <section id="skills"><div class="wrap"><div class="grid g2" id="skl"></div></div></section>
+  <section id="contact">
+    <div class="wrap">
+      <div class="links">
+        <a class="bd" href="mailto:aowusu9@emory.edu">EMAIL</a>
+        <a class="bd" href="https://github.com/alexanderowusuacheampong" target="_blank" rel="noopener">GITHUB</a>
+        <a class="bd" href="https://linkedin.com/in/alexander-owusu-acheampong" target="_blank" rel="noopener">LINKEDIN</a>
+      </div>
+      <div class="foot">
+        <p>© 2026 ALEXANDER OWUSU-ACHEAMPONG. ALL RIGHTS RESERVED.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="hint">PRESS SPACE TO TOGGLE THEME</div>
+</main>
+
+<script>
+{
+const EXP=[
+  {r:"Quantitative Strategist Intern",d:"Jun 2026 – Aug 2026",c:"Goldman Sachs Asset Management",t:"Vectorized loan and bond cash-flow projection in Slang/SecDB, cutting full-portfolio runtime 45%. Built a management-fee attribution engine and Graphene dashboard covering $150B+ AUM."},
+  {r:"Software Engineer Fellow | AI Agents Program",d:"Aug 2025",c:"ServiceNow",t:"Built an IT incident-triage agent that classifies tickets, retrieves knowledge-base articles and drafts resolution steps. Demoed to engineering leads."},
+  {r:"Data Engineer Intern",d:"Jan 2025 – Aug 2025",c:"Emory University Tech Hub",t:"Owned the end-to-end university elections pipeline for 8,000+ voters. Re-architected an 18,000-line Oracle PL/SQL validation process into AWS Redshift."},
+  {r:"Software Engineering Fellow",d:"Feb 2024 – Aug 2024",c:"Uber Career Prep",t:"Designed and load-tested a ride-dispatch microservice architecture with async handling and caching. Selected from ~300K applicants."}
+];
+const PROJ=[
+  {n:"Warden",d:"Open source",t:"Provenance-aware MCP security gateway for AI agents. Cut AgentDojo attack success from 39% to 3% while keeping 90% of benign tasks.",g:["AI Security","MCP","FastAPI","PostgreSQL","React"]},
+  {n:"KasaGuard",d:"Twi · English",t:"Fine-tuned Whisper on Ghanaian Twi-English speech (WER 40% → 31%) feeding a fraud-risk detector at 89% recall, 5% FPR.",g:["Speech AI","PyTorch","Whisper","LoRA","CUDA"]},
+  {n:"SharedContext",d:"In progress",t:"GPU attention kernels so agents sharing a prompt prefix compute it once. 2.7× decode throughput on A100 for 16 agents.",g:["Triton","CUDA C++","FlashInfer","LLM Inference"]}
+];
+const SKL=[
+  {h:"Languages",i:["Python","C/C++","TypeScript/JavaScript","Java","SQL"]},
+  {h:"Systems & ML",i:["PyTorch","Triton","CUDA C++","FlashInfer","Nsight Compute","Hugging Face","Whisper","LoRA"]},
+  {h:"Web & Infrastructure",i:["React","Next.js","FastAPI","OAuth 2.0","PostgreSQL","Supabase","AWS","Redshift","Docker"]},
+  {h:"Focus Areas",i:["Quantitative Finance","AI Agent Security","GPU Systems","LLM Inference"]}
+];
+const $=id=>document.getElementById(id);
+$("exp").innerHTML=EXP.map(e=>`<div class="card bd hov"><div class="ch"><h3>${e.r}</h3><span>${e.d}</span></div><h4>${e.c}</h4><p>${e.t}</p></div>`).join("");
+$("proj").innerHTML=PROJ.map(p=>`<div class="card bd hov"><div class="ch"><h3>${p.n}</h3><span>${p.d}</span></div><p class="mb">${p.t}</p><div class="tags">${p.g.map(x=>`<span class="bd">${x}</span>`).join("")}</div></div>`).join("");
+$("skl").innerHTML=SKL.map(s=>`<div class="card bd sk"><h3>${s.h}</h3><div class="pills">${s.i.map(x=>`<span class="bd">${x}</span>`).join("")}</div></div>`).join("");
+
+const NAMES=["RESUME","EXPERIENCE","PROJECTS","SKILLS","CONTACT"];
+const IDS=["hero","experience","projects","skills","contact"];
+const app=$("app"),deck=$("deck"),secs=[...deck.querySelectorAll("section")];
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-14.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+$("dots").innerHTML=IDS.map((id,i)=>`<button aria-label="Navigate to ${id}" data-i="${i}">${i+1}</button>`).join("");
+const dots=[...$("dots").children];
+let cur=0,dark=document.documentElement.dataset.theme==="dark",lock=0;
+
+function theme(){app.classList.toggle("dark",dark);$("tgl").innerHTML=dark?SUN:MOON}
+function go(i){
+  if(i<0||i>=secs.length)return;
+  cur=i;
+  deck.scrollTo({top:i*deck.clientHeight,behavior:"smooth"});
+  secs.forEach((s,k)=>{
+    s.classList.toggle("on",k===i);
+    s.querySelectorAll(".card").forEach((c,j)=>{
+      if(k===i){c.style.transitionDelay=(j*0.1)+"s";requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add("in")));setTimeout(()=>c.style.transitionDelay="",600+j*100)}
+      else c.classList.remove("in");
+    });
+  });
+  dots.forEach((d,k)=>d.classList.toggle("on",k===i));
+  $("num").textContent=String(i+1).padStart(2,"0");
+  $("ttl").textContent=NAMES[i];
+  $("prev").classList.toggle("off",i===0);
+  $("next").classList.toggle("off",i===secs.length-1);
+}
+dots.forEach(d=>d.addEventListener("click",()=>go(+d.dataset.i)));
+$("prev").addEventListener("click",()=>go(cur-1));
+$("next").addEventListener("click",()=>go(cur+1));
+$("tgl").addEventListener("click",()=>{dark=!dark;theme()});
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowDown"||e.key==="ArrowRight"){e.preventDefault();go(cur+1)}
+  else if(e.key==="ArrowUp"||e.key==="ArrowLeft"){e.preventDefault();go(cur-1)}
+  else if(e.key===" "||e.code==="Space"){e.preventDefault();dark=!dark;theme()}
+});
+function canScroll(el,dy){
+  while(el&&el!==deck){
+    if(el.scrollHeight>el.clientHeight+1){
+      if(dy>0&&el.scrollTop+el.clientHeight<el.scrollHeight-1)return true;
+      if(dy<0&&el.scrollTop>0)return true;
+    }
+    el=el.parentElement;
+  }
+  return false;
+}
+window.addEventListener("wheel",e=>{
+  if(canScroll(e.target,e.deltaY))return;
+  e.preventDefault();
+  const now=Date.now();
+  if(now-lock<800||Math.abs(e.deltaY)<20)return;
+  lock=now;go(cur+(e.deltaY>0?1:-1));
+},{passive:false});
+let ty=null;
+window.addEventListener("touchstart",e=>{ty=e.touches[0].clientY},{passive:true});
+window.addEventListener("touchend",e=>{
+  if(ty===null)return;
+  const dy=ty-e.changedTouches[0].clientY;ty=null;
+  if(Math.abs(dy)>50&&!canScroll(e.target,dy))go(cur+(dy>0?1:-1));
+},{passive:true});
+window.addEventListener("resize",()=>{deck.scrollTop=cur*deck.clientHeight});
+theme();go(0);app.focus();
+}
+</script>
+</body>
+</html>
